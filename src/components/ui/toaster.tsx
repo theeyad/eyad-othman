@@ -16,7 +16,7 @@ export function Toaster() {
     <div
       aria-live="assertive"
       className={cn(
-        "fixed bottom-6 inset-e-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0",
+        "fixed top-4 inset-x-0 mx-auto md:top-auto md:bottom-6 md:inset-s-auto md:inset-e-6 md:mx-0 z-100 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 md:px-0",
         isAr ? "font-cairo" : "font-manrope"
       )}
     >
@@ -31,7 +31,7 @@ export function Toaster() {
             key={t.id}
             role="status"
             className={cn(
-              "pointer-events-auto flex items-start gap-3 rounded-2xl border p-4 bg-card text-foreground transition-all duration-300 animate-in fade-in slide-in-from-bottom-5",
+              "pointer-events-auto flex items-start gap-3 rounded-2xl border p-4 bg-card text-foreground transition-all duration-300 animate-in fade-in slide-in-from-top-5 md:slide-in-from-bottom-5",
               isDestructive
                 ? "border-destructive/40 text-destructive"
                 : isSuccess
