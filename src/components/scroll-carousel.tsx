@@ -12,7 +12,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { ProjectWithImages, ScrollCarouselProps } from "@/lib/types";
-import { ArrowRight, ArrowLeft } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -48,18 +47,16 @@ const useProjectAnimations = (
         const scrollWidth1 = scrollContainerRef.current?.scrollWidth || 0;
         const scrollWidth2 = scrollContainerRef2.current?.scrollWidth || 0;
         const containerWidth = containerRef.current?.offsetWidth || 0;
-        const cardWidth = cardRefs.current[0]?.offsetWidth || 0;
-        const viewportOffset = (containerWidth - cardWidth) / 2;
 
-        const finalOffset1 = scrollWidth1 - containerWidth + viewportOffset;
-        const finalOffset2 = scrollWidth2 - containerWidth + viewportOffset;
+        const maxOffset1 = Math.max(0, scrollWidth1 - containerWidth);
+        const maxOffset2 = Math.max(0, scrollWidth2 - containerWidth);
 
-        const scrollDistance = maxScrollHeight || finalOffset1;
+        const scrollDistance = maxScrollHeight || Math.max(1, maxOffset1);
         const dirMultiplier = isAr ? -1 : 1;
 
         if (scrollContainerRef2.current) {
           gsap.set(scrollContainerRef2.current, {
-            x: dirMultiplier * (-finalOffset2 + viewportOffset * 2),
+            x: dirMultiplier * -maxOffset2,
           });
         }
 
@@ -76,9 +73,9 @@ const useProjectAnimations = (
             })
             .fromTo(
               scrollContainerRef.current,
-              { x: dirMultiplier * viewportOffset },
+              { x: 0 },
               {
-                x: dirMultiplier * (-finalOffset1 + viewportOffset),
+                x: dirMultiplier * -maxOffset1,
                 ease: "none",
               },
             );
@@ -95,7 +92,7 @@ const useProjectAnimations = (
               },
             })
             .to(scrollContainerRef2.current, {
-              x: dirMultiplier * viewportOffset,
+              x: 0,
               ease: "none",
             });
         }
@@ -211,7 +208,7 @@ export const ScrollCarousel = forwardRef<HTMLDivElement, ScrollCarouselProps>(
             ref={(el: HTMLDivElement | null) => {
               if (el) refs.current[index] = el;
             }}
-            className="shrink-0 w-full sm:w-110 md:w-120 xl:w-110 2xl:w-120 z-10 my-2"
+            className="shrink-0 w-full sm:w-110 md:w-120 xl:w-110 2xl:w-120 z-10 my-1 md:my-0 md:transition-transform md:duration-500 md:ease-out md:group-hover/carousel:scale-[1.018]"
           >
             <Link
               href={`/projects/${project.slug}`}
@@ -258,23 +255,27 @@ export const ScrollCarousel = forwardRef<HTMLDivElement, ScrollCarouselProps>(
       >
         <div
           ref={containerRef}
-          className="relative overflow-hidden md:h-screen md:min-h-175 pt-4 sm:pt-6 md:pt-28 pb-6 md:pb-16 flex flex-col justify-center gap-2 z-10"
+          className="group/carousel relative overflow-hidden md:h-screen md:min-h-175 pt-4 sm:pt-6 md:pt-28 pb-6 md:pb-16 flex flex-col justify-center gap-2.5 z-10"
         >
           {/* Row 1 (Desktop + Mobile) */}
-          <div
-            ref={scrollContainerRef}
-            className="flex flex-col md:flex-row gap-3 items-center px-4 md:px-0"
-          >
-            {renderProjectCards(projects, cardRefs, "row1")}
+          <div className="md:transition-transform md:duration-500 md:ease-out md:group-hover/carousel:translate-y-1.5">
+            <div
+              ref={scrollContainerRef}
+              className="flex flex-col md:flex-row gap-3 items-center px-4 md:px-0"
+            >
+              {renderProjectCards(projects, cardRefs, "row1")}
+            </div>
           </div>
 
           {/* Row 2 (Desktop alternate scroll - navigatable & interactive) */}
           {projectsRow2.length > 1 && (
-            <div
-              ref={scrollContainerRef2}
-              className="hidden xl:flex flex-row gap-3 items-center px-0"
-            >
-              {renderProjectCards(projectsRow2, cardRefs2, "row2")}
+            <div className="hidden xl:block md:transition-transform md:duration-500 md:ease-out md:group-hover/carousel:-translate-y-1.5">
+              <div
+                ref={scrollContainerRef2}
+                className="flex flex-row gap-3 items-center px-0"
+              >
+                {renderProjectCards(projectsRow2, cardRefs2, "row2")}
+              </div>
             </div>
           )}
 
